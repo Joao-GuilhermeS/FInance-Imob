@@ -2,7 +2,8 @@ import { cents, today } from './domain'
 import type { Contact, Property, Role } from './domain'
 import { FieldErrors } from './form-errors'
 type Values = Record<string, string>
-export const contactKinds: Record<string, string> = { client: 'Cliente', supplier: 'Fornecedor', provider: 'Prestador' }
+export const contactKinds: Record<string, string> = { client: 'Cliente', supplier: 'Fornecedor', provider: 'Prestador', worker: 'Trabalhador' }
+export const workerProfessions = ['Mestre de obra', 'Pedreiro', 'Servente']
 export const maritalStatuses: Record<string, string> = { single: 'Solteiro(a)', married: 'Casado(a)', divorced: 'Divorciado(a)', widowed: 'Viúvo(a)', union: 'União estável', separated: 'Separado(a)' }
 export const constructionStatuses: Record<string, string> = { planning: 'Planejamento', building: 'Em construção', finishing: 'Acabamento', completed: 'Concluída' }
 export const canEditContact = (role: Role) => ['admin', 'finance', 'sales'].includes(role)
@@ -20,11 +21,13 @@ export function contactPayload(values: Values, role: Role, existing?: Contact, h
   if (existing && !canEditContact(role)) throw new Error('Seu perfil não permite editar pessoas.')
   const errors: Record<string, string> = {}
   const kind = text(values, 'kind')
+  const profession = text(values, kind === 'worker' ? 'worker_profession' : 'profession')
   const name = text(values, 'name')
   const document = text(values, 'document').replace(/[\s./-]/g, '').toUpperCase()
   const birth = optionalDate(text(values, 'birth_date'), 'birth_date', errors)
   if (name.length < 2 || name.length > 160) errors.name = 'Use um nome com 2 a 160 caracteres.'
-  if (!(kind in contactKinds) || role === 'works' && kind === 'client') errors.kind = 'Selecione um tipo de cadastro permitido para seu perfil.'
+  if (!Object.hasOwn(contactKinds, kind) || role === 'works' && kind === 'client') errors.kind = 'Selecione um tipo de cadastro permitido para seu perfil.'
+  if (kind === 'worker' && !workerProfessions.includes(profession)) errors.worker_profession = 'Selecione a função do trabalhador.'
   if (existing?.kind === 'client' && hasSales && kind !== 'client') errors.kind = 'Um cliente com venda vinculada deve continuar como cliente.'
   if (document && !/^(\d{11}|[A-Z0-9]{12}\d{2})$/.test(document)) errors.document = 'Informe CPF com 11 dígitos ou CNPJ com 14 caracteres.'
   if (birth && birth > today()) errors.birth_date = 'A data de nascimento não pode estar no futuro.'
@@ -36,7 +39,7 @@ export function contactPayload(values: Values, role: Role, existing?: Contact, h
     if (text(values, field).length > max) errors[field] = `Use no máximo ${max} caracteres.`
   }
   if (Object.keys(errors).length) throw new FieldErrors(errors)
-  return { name, kind, document, rg: text(values, 'rg'), birth_date: birth, marital_status: marital, profession: text(values, 'profession'),
+  return { name, kind, document, rg: text(values, 'rg'), birth_date: birth, marital_status: marital, profession,
     phone: text(values, 'phone'), whatsapp: text(values, 'whatsapp'), email, address: text(values, 'address'), notes: text(values, 'notes') }
 }
 export function propertyPayload(values: Values, role: Role, existing?: Property) {

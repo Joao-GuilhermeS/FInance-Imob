@@ -1,6 +1,6 @@
 import type { Contact, Property, Role } from '../lib/domain'
 import { today } from '../lib/domain'
-import { canEditContact, canEditProperty, contactKinds, contactPayload, constructionStatuses, maritalStatuses, propertyPayload } from '../lib/registry'
+import { canEditContact, canEditProperty, contactKinds, contactPayload, constructionStatuses, maritalStatuses, propertyPayload, workerProfessions } from '../lib/registry'
 import { FieldErrors } from '../lib/form-errors'
 import { supabase } from '../lib/supabase'
 import { FormDialog } from './FormDialog'
@@ -15,15 +15,16 @@ function checkRegistryError(error: { code?: string; message: string } | null, ta
 type Props = { role: Role; onClose: () => void; onSaved: () => Promise<void> }
 export function ContactDialog({ contact, hasSales = false, defaultKind, role, onClose, onSaved }: Props & { contact?: Contact; hasSales?: boolean; defaultKind?: string }) {
   const readOnly = Boolean(contact && !canEditContact(role))
-  const choices = role === 'works' ? { supplier: 'Fornecedor', provider: 'Prestador' } : contactKinds
+  const choices = options(contactKinds).filter(option => role !== 'works' || option.value !== 'client')
   const fields: Field[] = [
     { section: 'Dados básicos', name: 'name', label: 'Nome completo ou razão social', value: contact?.name },
-    { section: 'Dados básicos', name: 'kind', label: 'Tipo de cadastro', value: contact?.kind || defaultKind || (role === 'works' ? 'supplier' : 'client'), options: options(choices), readOnly: hasSales, hint: hasSales ? 'Cliente vinculado a uma venda.' : undefined },
+    { section: 'Dados básicos', name: 'kind', label: 'Tipo de cadastro', value: contact?.kind || defaultKind || (role === 'works' ? 'supplier' : 'client'), options: choices, readOnly: hasSales, hint: hasSales ? 'Cliente vinculado a uma venda.' : undefined },
+    { section: 'Dados básicos', name: 'worker_profession', label: 'Função do trabalhador (obrigatória)', value: contact?.kind === 'worker' ? contact.profession : undefined, options: workerProfessions.map(profession => ({ value: profession, label: profession })), visibleWhen: values => values.kind === 'worker', fullWidth: true },
     { section: 'Dados básicos', name: 'document', label: 'CPF ou CNPJ', value: contact?.document, required: false, maxLength: 20, hint: 'Opcional. A conferência verifica o formato; não consulta a Receita Federal.' },
     { section: 'Dados pessoais (quando aplicável)', name: 'rg', label: 'RG', value: contact?.rg, required: false, maxLength: 40 },
     { section: 'Dados pessoais (quando aplicável)', name: 'birth_date', label: 'Data de nascimento', value: contact?.birth_date || '', type: 'date', max: today(), required: false },
     { section: 'Dados pessoais (quando aplicável)', name: 'marital_status', label: 'Estado civil', value: contact?.marital_status, options: options(maritalStatuses), required: false },
-    { section: 'Dados pessoais (quando aplicável)', name: 'profession', label: 'Profissão / atividade', value: contact?.profession, required: false },
+    { section: 'Dados pessoais (quando aplicável)', name: 'profession', label: 'Profissão / atividade', value: contact?.kind === 'worker' ? undefined : contact?.profession, required: false, visibleWhen: values => values.kind !== 'worker' },
     { section: 'Contato e endereço', name: 'phone', label: 'Telefone', value: contact?.phone, type: 'tel', maxLength: 40, required: false },
     { section: 'Contato e endereço', name: 'whatsapp', label: 'WhatsApp', value: contact?.whatsapp, type: 'tel', maxLength: 40, required: false },
     { section: 'Contato e endereço', name: 'email', label: 'E-mail', value: contact?.email, type: 'email', maxLength: 254, required: false },

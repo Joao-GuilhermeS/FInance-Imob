@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { emptyData } from './domain'
 import type { Data } from './domain'
 import { csv, entryDetails, filterLedger, financialIndex, financialRecord, ledgerTotals, payableTotals } from './financial'
 
 function fixture(): Data {
   return {
+    ...emptyData,
     contacts: [
       { id: 'buyer', name: 'Ana', kind: 'client', document: '', email: '', phone: '', address: '' },
       { id: 'other', name: 'Bruno', kind: 'client', document: '', email: '', phone: '', address: '' },

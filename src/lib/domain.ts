@@ -27,8 +27,18 @@ export type Expense = { id: string; property_id: string | null; contact_id: stri
 export type Reservation = { id: string; property_id: string; contact_id: string; expires_on: string; status: string; effective_status: string; notes: string; client_name: string; property_code: string; property_name: string; sale_id: string | null; created_at: string }
 export type CommercialEvent = { id: string; kind: string; property_id: string; sale_id: string | null; reservation_id: string | null; reason: string; details: Record<string, unknown>; created_at: string }
 export type Profile = { id: string; name: string; role: Role; alert_days: number; active: boolean }
-export type Data = { contacts: Contact[]; properties: Property[]; sales: Sale[]; installments: Installment[]; accounts: Account[]; ledger: Entry[]; expenses: Expense[]; reservations?: Reservation[]; commercialEvents?: CommercialEvent[] }
-export const emptyData: Data = { contacts: [], properties: [], sales: [], installments: [], accounts: [], ledger: [], expenses: [], reservations: [], commercialEvents: [] }
+export type WorkerAllocation = {
+  id: string
+  worker_id: string
+  property_id: string
+  started_at: string
+  ended_at: string | null
+}
+
+export type TeamPayment = Pick<Entry, 'id' | 'property_id' | 'occurred_on' | 'amount_cents' | 'reversal_of'> & { expense_id: string }
+
+export type Data = { contacts: Contact[]; properties: Property[]; sales: Sale[]; installments: Installment[]; accounts: Account[]; ledger: Entry[]; expenses: Expense[]; workerAllocations: WorkerAllocation[]; teamPayments: TeamPayment[]; reservations?: Reservation[]; commercialEvents?: CommercialEvent[] }
+export const emptyData: Data = { contacts: [], properties: [], sales: [], installments: [], accounts: [], ledger: [], expenses: [], workerAllocations: [], teamPayments: [], reservations: [], commercialEvents: [] }
 export function installmentOutstanding(item: Installment) {
   if (item.status === 'cancelled' || item.status === 'renegotiated' || item.sale_status === 'cancelled') return 0
   return item.outstanding_cents ?? Math.max(item.amount_cents - item.received_cents, 0)

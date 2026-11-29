@@ -11,6 +11,16 @@ function invalidField(action: () => unknown, field: string) {
   catch (error) { expect(error).toBeInstanceOf(FieldErrors); expect((error as FieldErrors).fields[field]).toBeTruthy() }
 }
 describe('cadastro de pessoas', () => {
+  it.each(['Mestre de obra', 'Pedreiro', 'Servente'])('salva trabalhador com a função %s pelo perfil Obras', worker_profession => {
+    expect(contactPayload({ ...personValues, kind: 'worker', worker_profession }, 'works'))
+      .toMatchObject({ kind: 'worker', profession: worker_profession })
+  })
+  it('exige uma função válida apenas para trabalhador', () => {
+    const worker = { ...personValues, kind: 'worker' }
+    invalidField(() => contactPayload(worker, 'admin'), 'worker_profession')
+    invalidField(() => contactPayload({ ...worker, worker_profession: 'Outra' }, 'admin'), 'worker_profession')
+    expect(contactPayload({ ...personValues, worker_profession: 'Pedreiro' }, 'admin').profession).toBe('Engenheira')
+  })
   it('normaliza texto e documento, preservando dados pessoais e canais separados', () => {
     const payload = contactPayload(personValues, 'admin')
     expect(payload.name).toBe('Ana Souza'); expect(payload.document).toBe('12345678901')
