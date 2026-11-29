@@ -21,7 +21,7 @@ export async function loadData(role: Role): Promise<Data> {
   const requests: [keyof Data, string, string?][] = [['contacts', 'contacts'], ['properties', 'property_availability']]
   if (sales) requests.push(['sales', 'sales', '*,contacts(name),properties(name,code)'], ['reservations', 'reservation_overview'], ['commercialEvents', 'commercial_events'])
   if (finance) requests.push(['accounts', 'accounts'], ['ledger', 'ledger'], ['installments', 'installment_balances'])
-  if (works) requests.push(['expenses', 'expense_balances'], ['workerAllocations', 'worker_allocations'])
+  if (works) requests.push(['expenses', 'expense_balances'], ['workerAllocations', 'worker_allocations'], ['equipment', 'equipment'], ['equipmentMovements', 'equipment_movements'])
   if (role === 'works') requests.push(['teamPayments', 'team_expense_payments'])
   const results = await Promise.all(requests.map(async ([key, table, select]) => [key, await rows(table, select)]))
   const data = { ...emptyData, ...Object.fromEntries(results) } as Data

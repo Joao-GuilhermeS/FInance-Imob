@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest'
 import { appRoutes, navigationGroups } from './navigation'
-it('organiza 17 módulos reais sem estoque e mantém destinos exclusivos e grupos válidos', () => {
+it('organiza 18 módulos reais sem estoque e mantém destinos exclusivos e grupos válidos', () => {
   const visible = appRoutes.filter(item => item.group)
-  expect(visible).toHaveLength(17)
+  expect(visible).toHaveLength(18)
   expect(new Set(appRoutes.map(item => item.path)).size).toBe(appRoutes.length)
   expect(visible.every(item => navigationGroups.includes(item.group!))).toBe(true)
   expect(appRoutes.some(item => item.path.includes('estoque'))).toBe(false)

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { EquipmentSection } from '../components/EquipmentSection'
 import { AllocationDialog } from '../components/AllocationDialog'
 import type { AllocationAction } from '../components/AllocationDialog'
 import { FinanceTable, LedgerTable } from '../components/FinanceUI'
@@ -45,6 +46,7 @@ export function TeamAllocations({ data, refresh }: Props) {
             </tr>
           })}
         </FinanceTable>
+        <EquipmentSection data={data} refresh={refresh} work={work} />
       </section>
     })}
     {action ? <AllocationDialog action={action} data={data} refresh={refresh} onClose={() => setAction(null)} /> : null}

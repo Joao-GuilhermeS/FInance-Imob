@@ -37,8 +37,17 @@ export type WorkerAllocation = {
 
 export type TeamPayment = Pick<Entry, 'id' | 'property_id' | 'occurred_on' | 'amount_cents' | 'reversal_of'> & { expense_id: string }
 
-export type Data = { contacts: Contact[]; properties: Property[]; sales: Sale[]; installments: Installment[]; accounts: Account[]; ledger: Entry[]; expenses: Expense[]; workerAllocations: WorkerAllocation[]; teamPayments: TeamPayment[]; reservations?: Reservation[]; commercialEvents?: CommercialEvent[] }
-export const emptyData: Data = { contacts: [], properties: [], sales: [], installments: [], accounts: [], ledger: [], expenses: [], workerAllocations: [], teamPayments: [], reservations: [], commercialEvents: [] }
+export type Equipment = {
+  id: string; name: string; category: 'machine' | 'tool' | 'other'; asset_code: string; description: string
+  property_id: string | null; service: string; expense_id: string | null; cost_kind: 'purchase' | 'rent' | null; revision: number
+}
+export type EquipmentMovement = {
+  id: string; equipment_id: string; from_property_id: string | null; to_property_id: string | null
+  from_service: string; to_service: string; moved_at: string; actor_name: string | null
+}
+
+export type Data = { contacts: Contact[]; properties: Property[]; sales: Sale[]; installments: Installment[]; accounts: Account[]; ledger: Entry[]; expenses: Expense[]; workerAllocations: WorkerAllocation[]; teamPayments: TeamPayment[]; equipment: Equipment[]; equipmentMovements: EquipmentMovement[]; reservations?: Reservation[]; commercialEvents?: CommercialEvent[] }
+export const emptyData: Data = { contacts: [], properties: [], sales: [], installments: [], accounts: [], ledger: [], expenses: [], workerAllocations: [], teamPayments: [], equipment: [], equipmentMovements: [], reservations: [], commercialEvents: [] }
 export function installmentOutstanding(item: Installment) {
   if (item.status === 'cancelled' || item.status === 'renegotiated' || item.sale_status === 'cancelled') return 0
   return item.outstanding_cents ?? Math.max(item.amount_cents - item.received_cents, 0)

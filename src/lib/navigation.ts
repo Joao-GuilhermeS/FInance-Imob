@@ -13,6 +13,7 @@ export const appRoutes: AppRoute[] = [
   { path: '/alertas', label: 'Central de notificações', icon: Bell, roles: finance, group: navigationGroups[0] },
   { path: '/terrenos', label: 'Terrenos', icon: Map, roles: all, group: navigationGroups[1], workspace: '/imoveis', propertyScope: 'land' },
   { path: '/casas', label: 'Casas e construções', icon: HardHat, roles: all, group: navigationGroups[1], workspace: '/imoveis', propertyScope: 'house', aliases: ['/obras'] },
+  { path: '/inventario', label: 'Inventário', icon: Hammer, roles: works, group: navigationGroups[1] },
   { path: '/alocacao-de-equipe', label: 'Alocação de equipe', icon: Users, roles: works, group: navigationGroups[1] },
   { path: '/fornecedores/trabalhador', label: 'Ficha do trabalhador', icon: Users, roles: works },
   { path: '/compras', label: 'Compras e despesas', icon: ShoppingBag, roles: works, group: navigationGroups[1] },
