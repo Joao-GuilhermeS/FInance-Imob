@@ -10,14 +10,21 @@
 .dashboard-pair > :only-child { grid-column: 1 / -1; }
 
 /* Saldo */
-.balance-card { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-width: 0; padding: 18px 20px; border: 1px solid var(--hero-bg); border-radius: 12px; background: var(--hero-bg); color: var(--on-hero); }
-:root[data-theme=dark] .balance-card { border-color: var(--border-subtle); }
+.balance-card { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-width: 0; padding: 18px 20px; border: 1px solid var(--hero-bg); border-radius: 12px; background: var(--hero-bg); color: var(--on-hero); }
+:root[data-theme=dark] .balance-card { border-color: var(--border-subtle); background: #05070D; }
 .balance-card small, .balance-card .metric-comparison span { color: var(--hero-muted); font-weight: 400; }
 .balance-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .balance-top h2 { margin: 0; font-family: inherit; font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--hero-muted); white-space: nowrap; }
 .balance-top select { border-color: rgba(255, 255, 255, .3); background: transparent; color: var(--on-hero); font-size: 13px; }
 .balance-top option { background: var(--bg-surface); color: var(--text-primary); }
 .balance-card :focus-visible { outline-color: var(--sidebar-accent); }
+.balance-main > :not(.skyline), .balance-flows { position: relative; }
+.skyline { position: absolute; right: 14px; bottom: 0; width: 125px; height: 92px; }
+.skyline-front { fill: #1B1D3D; }
+.skyline-side { fill: #101228; }
+.skyline-roof { fill: #2E3266; }
+.skyline-window { fill: #272A55; }
+.skyline-lit { fill: #A5B4FC; opacity: .75; }
 .balance-value { display: block; font-family: Manrope, sans-serif; font-size: clamp(28px, 2.7vw, 40px); font-weight: 800; line-height: 1.2; letter-spacing: -1.3px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .balance-flows { display: grid; gap: 14px; }
 .balance-flow { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 7px; padding-top: 13px; border-top: 1px solid var(--hero-border); font-size: 13px; color: var(--hero-muted); }
@@ -115,6 +122,8 @@
 @media (max-width: 1279px) {
   .dashboard-cash, .dashboard-attention { grid-template-columns: minmax(0, 1fr); }
   .balance-flows { grid-template-columns: 1fr 1fr; }
+  .balance-main { position: relative; min-height: 120px; }
+  .skyline { right: 0; bottom: -16px; width: 166px; height: 122px; }
 }
 @media (max-width: 1023px) { .dashboard-pair { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 767px) {
@@ -125,6 +134,8 @@
   .dashboard-cash, .dashboard-attention, .dashboard-pair { gap: 14px; margin-bottom: 14px; }
   .balance-card { padding: 16px; }
   .balance-value { font-size: 32px; }
+  .skyline { width: 102px; height: 75px; }
+  .balance-main { min-height: 118px; }
   .balance-flow > strong { font-size: 16px; }
   .cash-chart { padding: 0 6px; }
   .priority-alerts li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 11px 14px; }
