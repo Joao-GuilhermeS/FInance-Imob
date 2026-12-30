@@ -1,0 +1,54 @@
+/* Tabelas: cabeçalho fixo no computador; no celular cada linha vira um cartão. */
+.table-wrap { max-width: 100%; }
+.table-wrap.scrolls, .chart-data .table-wrap { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--border-subtle) transparent; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; font-size: 13px; font-variant-numeric: tabular-nums; }
+th { padding: 9px 14px; border-block: 1px solid var(--border-subtle); background: var(--bg-muted); color: var(--text-secondary); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.table-wrap:not(.scrolls) > .data-table th { position: sticky; top: var(--topbar-height); z-index: 2; }
+.panel > .table-wrap:first-child th { border-top: 0; }
+td { padding: 7px 14px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); vertical-align: middle; }
+tr:last-child > td { border-bottom: 0; }
+td strong { display: block; font-weight: 600; }
+td small { display: block; margin-top: 1px; }
+td .field-error { white-space: normal; }
+.numeric { text-align: right; white-space: nowrap; }
+.nowrap { white-space: nowrap; }
+.row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.data-table .actions { text-align: right; }
+.data-table .actions .row-actions { justify-content: flex-end; }
+@media (min-width: 768px) { .data-table .actions .row-actions { flex-wrap: nowrap; } .data-table .actions button { white-space: nowrap; } }
+
+/* Menu de ações da linha */
+.row-menu-trigger { width: 36px; min-width: 36px; padding: 0 !important; }
+.row-menu { position: fixed; inset: auto; margin: 0; width: 220px; padding: 6px; border: 1px solid var(--border-subtle); border-radius: 10px; background: var(--bg-surface); color: var(--text-primary); box-shadow: 0 10px 28px rgba(0, 0, 0, .18); }
+.row-menu button { justify-content: flex-start; width: 100%; min-height: 40px; padding: 0 12px; border: 0; background: transparent; color: var(--text-primary); font-weight: 500; }
+.row-menu button:hover { background: var(--bg-muted); }
+.row-menu button.danger { color: var(--negative-ink); }
+.row-menu .danger-group { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--border-subtle); }
+@media (max-width: 1023px) {
+  .row-menu-trigger { width: 44px; min-width: 44px; }
+  .row-menu button { min-height: 44px; }
+}
+@media (max-width: 767px) {
+  .data-table, .data-table > tbody { display: block; }
+  .data-table > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .data-table > tbody > tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: 12px; padding: 12px 14px; border-top: 1px solid var(--border-subtle); }
+  .panel > .table-wrap:first-child > .data-table > tbody > tr:first-child { border-top: 0; }
+  .data-table td { display: flex; grid-column: 1 / -1; order: 3; justify-content: space-between; gap: 14px; min-width: 0; padding: 3px 0; border: 0; text-align: right; white-space: normal; overflow-wrap: anywhere; }
+  .data-table td::before { content: attr(data-label); flex-shrink: 0; max-width: 50%; color: var(--text-secondary); text-align: left; overflow-wrap: normal; }
+  .data-table td > .cell { min-width: 0; }
+  .data-table td:has(> .cell > .inline-link) { align-items: center; }
+  .data-table td.title, .data-table td.value, .data-table td.status, .data-table td.actions { display: block; }
+  .data-table td.title::before, .data-table td.value::before, .data-table td.status::before, .data-table td.actions::before { content: none; }
+  .data-table td.title { grid-column: 1; grid-row: 1 / span 2; order: 0; text-align: left; font-size: 14px; font-weight: 600; }
+  .data-table td.title small { font-weight: 400; font-size: 13px; }
+  .data-table td.title .inline-link { min-height: 0; }
+  .data-table td.value { grid-column: 2; grid-row: 1; order: 1; font-size: 14px; font-weight: 700; }
+  .data-table td.status { grid-column: 2; grid-row: 2; order: 2; max-width: 46vw; }
+  .data-table td.status .row-actions { justify-content: flex-end; }
+  .data-table td.actions { order: 9; padding-top: 9px; }
+  .data-table .actions .row-actions { justify-content: stretch; gap: 8px; }
+  .data-table .actions .row-actions > button:not(.row-menu-trigger), .data-table .actions > .cell > button { flex: 1 1 auto; }
+  .data-table .actions > .cell > button { width: 100%; }
+  .data-table.compact td:not(.title, .value, .status, .actions) { grid-column: 1; justify-content: flex-start; gap: 6px; padding: 1px 0; text-align: left; color: var(--text-secondary); }
+  .data-table.compact td.actions { grid-column: 2; grid-row: 3 / span 3; align-self: end; padding: 4px 0 0; }
+}

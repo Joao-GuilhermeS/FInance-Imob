@@ -1,0 +1,30 @@
+// Dados fictícios e determinísticos para os testes de interface. Nenhuma chamada chega ao Supabase real.
+let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647,pick=a=>a[Math.floor(r()*a.length)],R=(a,b)=>Math.round((a+r()*(b-a))/100)*100;
+let n=0;const id=()=>`00000000-0000-4000-8000-${String(++n).padStart(12,'0')}`;
+const day=o=>{const d=new Date('2026-12-29T12:00:00Z');d.setUTCDate(d.getUTCDate()+o);return d.toISOString().slice(0,10)};
+const clients=['Marina Couto Alves','José Ricardo Lemos','Patrícia Nogueira','Antônio Bezerra Filho','Construtora Vale Verde Ltda','Helena Siqueira','Rafael Tavares','Lúcia Fontes'].map((name,i)=>({id:id(),name,document:`${100+i}.456.789-0${i}`,phone:`(88) 99${100+i}-12${10+i}`,whatsapp:i%2?`(88) 99${100+i}-12${10+i}`:'',email:`cliente${i+1}@exemplo.com`,address:'Rua das Acácias, '+(100+i),kind:'client',profession:pick(['Professora','Comerciante','Engenheiro','Autônomo'])}));
+const sup=[['Depósito São Bento','supplier'],['Cerâmica Ipê','supplier'],['Elétrica Luz Norte','provider'],['Francisco das Chagas','worker'],['Raimundo Pereira','worker'],['Terraplan Serviços','provider']].map(([name,kind],i)=>({id:id(),name,kind,document:`12.345.67${i}/0001-0${i}`,phone:`(88) 3${500+i}-10${10+i}`,email:'',address:'Av. Central, '+i,profession:kind=='worker'?'Pedreiro':''}));
+const contacts=[...clients,...sup];
+const properties=[];
+for(let i=1;i<=9;i++)properties.push({id:id(),code:`T-0${i}`,name:`Lote ${i+10} Jardim das Palmeiras`,kind:'land',address:`Quadra ${'ABC'[i%3]}, lote ${i+10}`,development:'Jardim das Palmeiras',block:'ABC'[i%3],lot:String(i+10),area_sqm:200+i*15,acquisition_cents:R(2800000,5200000),asking_cents:R(7200000,11800000),commercial_status:i<4?'sold':i==4?'reserved':'available',construction_status:'planning',budget_cents:0});
+for(let i=1;i<=6;i++)properties.push({id:id(),code:`C-0${i}`,name:`Casa ${pick(['Ipê','Aroeira','Jatobá','Cedro'])} ${i}`,kind:'house',address:`Rua Projetada ${i}, 1${i}0`,area_sqm:180+i*10,responsible:'Eng. Paula Menezes',started_on:day(-200+i*20),expected_completion_on:day(40+i*25),acquisition_cents:R(4000000,6000000),asking_cents:R(28000000,42000000),commercial_status:i<3?'sold':'available',construction_status:['completed','finishing','building','building','planning','building'][i-1],budget_cents:R(14000000,21000000)});
+properties.forEach(p=>p.effective_status=p.commercial_status);
+const accounts=[{id:id(),name:'Banco do Brasil',opening_cents:8500000,segment:'general',opening_on:day(-360)},{id:id(),name:'Caixa da obra',opening_cents:1200000,segment:'house',opening_on:day(-360)},{id:id(),name:'Conta terrenos',opening_cents:2300000,segment:'land',opening_on:day(-360)}];
+const sales=[],installments=[],ledger=[],expenses=[];
+const L=(o)=>ledger.push({id:id(),property_id:null,installment_id:null,expense_id:null,contact_id:null,reversal_of:null,method:pick(['Pix','Boleto','Transferência']),notes:'',created_at:o.occurred_on+'T12:00:00Z',...o});
+properties.filter(p=>p.commercial_status=='sold').forEach((p,i)=>{const c=clients[i],sid=id(),N=p.kind=='land'?24:18,tot=p.asking_cents,down=Math.round(tot*.2/100)*100;
+ sales.push({id:sid,contact_id:c.id,property_id:p.id,total_cents:tot,sold_on:day(-330+i*50),contacts:{name:c.name},properties:{name:p.name,code:p.code},status:'active',terms:{},schedule_version:1});
+ for(let k=0;k<=N;k++){const amt=k?Math.round((tot-down)/N):down,off=-330+i*50+k*30+(i*3),due=day(off);const paid=off<-(i==1||i==3?32:0)-(k%5==4&&i==2?-3:0)?amt:(off<0&&i==1?Math.round(amt/2):0);const iid=id();
+  installments.push({id:iid,sale_id:sid,number:k,amount_cents:amt,due_on:due,received_cents:paid,client_name:c.name,property_code:p.code,status:'active',sale_status:'active',schedule_version:1,outstanding_cents:amt-paid});
+  if(paid)L({account_id:accounts[p.kind=='land'?2:0].id,property_id:p.id,installment_id:iid,contact_id:c.id,amount_cents:paid,occurred_on:due<day(0)?due:day(0),description:k?`Parcela ${k} de ${N}, ${p.code}`:`Entrada, ${p.code}`,category:'sale'})}});
+const cats=[['materials','Cimento e areia'],['labor','Diárias de pedreiro'],['materials','Telhas cerâmicas'],['services','Instalação elétrica'],['taxes','ITBI e cartório'],['materials','Porcelanato'],['freight','Frete de material'],['services','Terraplenagem']];
+const houses=properties.filter(p=>p.kind=='house');
+for(let i=0;i<64;i++){const [cat,d]=pick(cats),p=pick(houses),off=-300+Math.floor(i*4.9),amt=R(80000,1450000),eid=id(),paid=i<54?amt:i<57?Math.round(amt/200)*100:0;const c=pick(sup);
+ expenses.push({id:eid,property_id:p.id,contact_id:c.id,description:d,category:cat,amount_cents:amt,due_on:day(off+20),quantity:1,unit:'un',paid_cents:paid,purchased_on:day(off),notes:'',classification:''});
+ if(paid)L({account_id:accounts[i%3?0:1].id,property_id:p.id,expense_id:eid,contact_id:c.id,amount_cents:-paid,occurred_on:day(Math.min(0,off+Math.floor(r()*12))),description:d,category:cat})}
+const workers=sup.filter(c=>c.kind=='worker');
+export const fixtures={contacts,property_availability:properties,sales,installment_balances:installments,accounts,ledger,expense_balances:expenses,
+ worker_allocations:workers.map((w,i)=>({id:id(),worker_id:w.id,property_id:houses[i+2].id,started_at:day(-30)+'T10:00:00Z',ended_at:null})),
+ equipment:[['Betoneira 400 L','machine','EQ-01'],['Andaime tubular','tool','EQ-02'],['Serra mármore','tool','EQ-03'],['Compactador de solo','machine','EQ-04']].map(([name,category,asset_code],i)=>({id:id(),name,category,asset_code,description:'',property_id:i<3?houses[i+1].id:null,service:'',expense_id:null,cost_kind:null,revision:1})),equipment_movements:[],
+ reservation_overview:[{id:id(),property_id:properties[3].id,contact_id:clients[6].id,expires_on:day(6),status:'active',effective_status:'active',notes:'',client_name:clients[6].name,property_code:'T-04',property_name:properties[3].name,sale_id:null,created_at:day(-3)}],commercial_events:[],
+ profiles:[{id:'11111111-1111-4111-8111-111111111111',name:'Administrador',role:'admin',alert_days:7,active:true}]};

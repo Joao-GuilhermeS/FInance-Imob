@@ -8,6 +8,14 @@ const commercial: Role[] = ['admin', 'finance', 'sales']
 const works: Role[] = ['admin', 'finance', 'works']
 export const DEFAULT_ROUTE = '/'
 export const navigationGroups = ['Visão geral', 'Imóveis e engenharia', 'Comercial e CRM', 'Financeiro', 'Administração']
+/** Atalhos da barra inferior no celular; o restante fica em "Menu". */
+const financeShortcuts = [{ path: DEFAULT_ROUTE, label: 'Dashboard' }, { path: '/parcelas', label: 'Parcelas' }, { path: '/compras', label: 'Compras' }, { path: '/casas', label: 'Casas' }]
+export const mobileShortcuts: Record<Role, { path: string; label: string }[]> = {
+  admin: financeShortcuts,
+  finance: financeShortcuts,
+  sales: [{ path: DEFAULT_ROUTE, label: 'Dashboard' }, { path: '/clientes', label: 'Clientes' }, { path: '/vendas', label: 'Vendas' }, { path: '/terrenos', label: 'Terrenos' }],
+  works: [{ path: DEFAULT_ROUTE, label: 'Dashboard' }, { path: '/casas', label: 'Casas' }, { path: '/compras', label: 'Compras' }, { path: '/alocacao-de-equipe', label: 'Equipe' }],
+}
 export const appRoutes: AppRoute[] = [
   { path: DEFAULT_ROUTE, label: 'Dashboard', icon: LayoutDashboard, roles: all, group: navigationGroups[0] },
   { path: '/alertas', label: 'Central de notificações', icon: Bell, roles: finance, group: navigationGroups[0] },

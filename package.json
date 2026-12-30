@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:ui": "playwright test --trace off",
     "typecheck": "tsc -b"
   },
   "dependencies": {

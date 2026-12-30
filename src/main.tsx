@@ -2,8 +2,6 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './theme.css'
 import './index.css'
-import './financial.css'
-import './registry.css'
 import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(
@@ -12,8 +10,8 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
-import './commercial.css'
 import './layout.css'
+import './tables.css'
+import './pages.css'
 import './dashboard.css'
-import './dashboard-bento.css'
 import './auth.css'

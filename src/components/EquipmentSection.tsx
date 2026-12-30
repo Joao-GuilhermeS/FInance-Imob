@@ -121,7 +121,7 @@ export function EquipmentSection({ data, refresh, work }: { data: Data; refresh:
           onClick={() => setAction({ type: 'move', target: work })}>Adicionar equipamento</button>
           : <button type="button" onClick={() => setAction({ type: 'save' })}>Cadastrar equipamento</button>}
       </div>
-      <FinanceTable headers={['Equipamento', 'Categoria', 'Custo', 'Localização', 'Serviço / etapa', 'Ações']}
+      <FinanceTable headers={['Equipamento', 'Categoria', 'Custo', 'Localização', 'Serviço / etapa', 'Ações']} numeric={['Custo']}
         empty={!items.length ? work ? 'Nenhum equipamento alocado nesta obra' : 'Nenhum equipamento cadastrado' : undefined}>
         {items.map(item => {
           const property = properties.get(item.property_id || '')
