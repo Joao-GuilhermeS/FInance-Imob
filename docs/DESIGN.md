@@ -27,7 +27,9 @@ Ferramenta interna de gestão imobiliária e financeira. O uso padrão é no com
 - `DataTable` (usado por `FinanceTable`): tabela com cabeçalho fixo no computador e cartões no celular, a partir das mesmas linhas. Informe em `numeric` as colunas de valores. No celular, `title` e `value` formam o topo do cartão.
 - `RowMenu`: no máximo duas ações visíveis por linha; as demais ficam em "…". Ações destrutivas vão em `danger`.
 - `FilterPanel`: busca e período à vista; os outros filtros abrem em "Filtros", com a contagem dos que estão em uso.
+- `Sidebar`: o Dashboard fica em destaque no topo, fora dos grupos.
 - `MobileBar`: quatro atalhos por perfil, definidos em `mobileShortcuts` (`src/lib/navigation.ts`), e o menu completo.
+- `Skyline`: prédios decorativos do card de saldo, com o mesmo volume das barras do gráfico. No tema escuro, esse card é o ponto mais escuro da tela.
 - `CashFlowChart`: barras 3D com entradas em índigo e saídas em laranja. As cores foram escolhidas para serem distinguíveis também por pessoas daltônicas.
 
 ## Larguras

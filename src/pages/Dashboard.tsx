@@ -6,6 +6,7 @@ import { executiveSummary, percentageChange, quickPeriod, scopeLabels, validPeri
 import type { CashScope, QuickPeriod } from '../lib/dashboard'
 import { entryDetails, financialIndex, financialRecord } from '../lib/financial'
 import { CashFlowChart, ExpenseBars } from '../components/DashboardCharts'
+import { Skyline } from '../components/Skyline'
 import { FinanceTable } from '../components/FinanceUI'
 function Delta({ current, previous, inverse = false }: { current: number; previous: number; inverse?: boolean }) {
   const change = percentageChange(current, previous)
@@ -40,7 +41,7 @@ export function Dashboard({ data, financial, alertDays, onReceive, onExpense, on
       <section className="dashboard-cash" aria-label="Caixa e fluxo financeiro do período">
         <article className="balance-card">
           <div className="balance-top"><h2>Saldo de caixa</h2><label><span className="sr-only">Selecionar visão do caixa</span><select aria-label="Selecionar visão do caixa" value={scope} onChange={event => changeQuery({ scope: event.target.value })}>{Object.entries(scopeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label></div>
-          <div><strong className="balance-value">{money(summary.cash)}</strong><small>Posição até {dateLabel(period.to)}{scope !== 'all' ? ' · valor atribuído ao segmento' : ' · todas as contas'}</small></div>
+          <div className="balance-main"><Skyline /><strong className="balance-value">{money(summary.cash)}</strong><small>Posição até {dateLabel(period.to)}{scope !== 'all' ? ' · valor atribuído ao segmento' : ' · todas as contas'}</small></div>
           <div className="balance-flows"><div className="balance-flow"><span className="revenue"><ArrowDownLeft size={16} aria-hidden="true" /></span><span>Entradas</span><strong>+ {money(summary.total.income)}</strong><Delta current={summary.total.income} previous={summary.previousTotal.income} /></div><div className="balance-flow"><span className="expense"><ArrowUpRight size={16} aria-hidden="true" /></span><span>Saídas</span><strong>− {money(summary.total.outcome)}</strong><Delta current={summary.total.outcome} previous={summary.previousTotal.outcome} inverse /></div></div>
         </article>
         <CashFlowChart key={`${period.from}:${period.to}:${scope}`} buckets={summary.buckets} />
