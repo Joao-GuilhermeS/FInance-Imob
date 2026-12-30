@@ -84,3 +84,41 @@
   .purchase-description { max-width: none; min-width: 0; }
 }
 .panel-filter { max-width: 420px; padding: 0 18px 14px; }
+
+/* Central de notificações */
+.section-heading { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 4px 16px; margin-bottom: 12px; }
+.section-heading h2 { font-size: 18px; }
+.section-heading p { margin: 0; font-size: 13px; color: var(--text-secondary); }
+.due-section { margin-bottom: 32px; }
+.due-toolbar > p { margin: 0; font-size: 13px; color: var(--text-secondary); }
+.due-tiles { display: grid; grid-template-columns: 1.35fr repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+.due-tiles.short { grid-template-columns: 1.35fr repeat(3, minmax(0, 1fr)); }
+.due-tile, .due-tile:hover { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 3px; min-width: 0; padding: 14px 16px; border-color: var(--border-subtle); border-radius: 12px; background: var(--bg-surface); color: var(--text-primary); text-align: left; }
+.due-tile > span { font-weight: 500; color: var(--text-secondary); }
+.due-tile > strong { max-width: 100%; font-family: Manrope, sans-serif; font-size: 20px; font-weight: 800; letter-spacing: -.6px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.due-tile > small { font-weight: 400; }
+.due-tile:hover { border-color: var(--text-secondary); }
+.due-tile[aria-pressed=true] { border-color: var(--color-accent); box-shadow: 0 0 0 2px var(--color-accent); }
+.due-tile.overdue:not(.none) { background: var(--negative-bg); }
+.due-tile.overdue:not(.none) > * { color: var(--negative-ink); }
+.due-tile.today:not(.none) { background: var(--warning-bg); }
+.due-tile.today:not(.none) > * { color: var(--warning-ink); }
+.due-tile.none > strong { color: var(--text-secondary); }
+.main > .due-tile.attention { background: var(--hero-bg); color: var(--on-hero); }
+.due-tile.attention > strong { font-size: 24px; }
+.main > .due-tile.attention > strong { color: var(--on-hero); }
+.main > .due-tile.attention > :is(span, small) { color: var(--hero-muted); }
+.due-found { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 18px; }
+.due-found > p { margin: 0; font-size: 13px; color: var(--text-secondary); }
+.due-more { width: 100%; border-radius: 0; border-top: 1px solid var(--border-subtle); }
+@media (max-width: 1199px) {
+  .due-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .due-tiles.short { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .due-tile.attention { grid-column: 1 / -1; }
+}
+@media (max-width: 767px) {
+  .due-tiles, .due-tiles.short { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .due-tile, .due-tile:hover { padding: 11px 13px; }
+  .due-tile > strong { font-size: 17px; }
+  .due-found { padding: 10px 14px; }
+}

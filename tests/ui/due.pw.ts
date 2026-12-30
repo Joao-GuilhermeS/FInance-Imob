@@ -1,0 +1,37 @@
+import { expect, test } from '@playwright/test'
+import { open, signIn, viewports } from './session'
+
+for (const [device, viewport] of Object.entries(viewports)) test(`agenda de vencimentos na central de notificações no ${device}`, async ({ page }) => {
+  await page.setViewportSize(viewport)
+  await signIn(page, 'finance')
+  await open(page, '/alertas')
+  const payables = page.getByRole('region', { name: 'Contas a pagar', exact: true })
+  const receivables = page.getByRole('region', { name: 'Parcelas a receber', exact: true })
+  const search = page.getByLabel('Pesquisar contas a pagar e parcelas a receber')
+  await expect(payables.getByRole('button', { name: /^A pagar até 03\/01/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(receivables.getByRole('button', { name: /^A receber até 05\/01/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(receivables.locator('tbody tr')).toHaveCount(4)
+  await expect(page.locator('.notification-button')).toHaveAttribute('aria-label', /contas a pagar vencidas ou a vencer em até 5 dias/)
+  // Os quadros de cada lado filtram só a própria lista.
+  const before = await payables.locator('tbody tr').count()
+  await receivables.getByRole('button', { name: /^Parcelas em atraso/ }).click()
+  await expect(receivables.locator('tbody tr')).toHaveCount(2)
+  await expect(payables.locator('tbody tr')).toHaveCount(before)
+  // Uma pesquisa vale para os dois lados: C-01 tem contas e parcelas.
+  await search.fill('c-01')
+  await expect(page.getByRole('status').filter({ hasText: /Encontradas: [1-9]\d* a pagar e [1-9]\d* a receber/ })).toBeVisible()
+  await expect(receivables.locator('tbody tr')).toHaveCount(1)
+  await receivables.getByRole('button', { name: 'Ver todos os prazos' }).click()
+  await expect(receivables.locator('tbody tr').nth(1)).toContainText('C-01')
+  await search.fill('')
+  await page.getByRole('button', { name: 'Só a receber' }).click()
+  await expect(payables).toBeHidden()
+  await receivables.getByRole('button', { name: 'Receber', exact: true }).first().click()
+  await expect(page.locator('dialog[open]')).toContainText('Receber parcela')
+  await page.locator('dialog[open]').getByRole('button', { name: 'Fechar' }).click()
+  await page.getByRole('button', { name: 'Só a pagar' }).click()
+  await expect(receivables).toBeHidden()
+  await payables.getByRole('button', { name: 'Pagar', exact: true }).first().click()
+  await expect(page.locator('dialog[open]')).toContainText('Pagar despesa')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
+})
