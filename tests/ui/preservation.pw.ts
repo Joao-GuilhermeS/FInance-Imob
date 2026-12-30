@@ -10,7 +10,7 @@ type Reference = Record<string, { controls: string[]; dialogs?: string[]; texts?
 
 // Mudanças intencionais do redesign: o que saiu e o que passou a cumprir a mesma função.
 const decorative = ['GESTÃO DA OPERAÇÃO', 'SEU CENTRO DE DECISÕES', 'ANÁLISE E EXPORTAÇÃO', 'HISTÓRICO FINANCEIRO', 'FICHA DO CLIENTE', 'FICHA DO IMÓVEL', 'TERRENO', 'CASA', '—', 'Período de análise', 'Indicadores e movimentações', 'R$']
-const renamed: Record<string, string> = { 'Editar imóvel': 'Editar', 'Editar venda': 'Editar' }
+const renamed: Record<string, string> = { 'Editar imóvel': 'Editar', 'Editar venda': 'Editar', 'Central de alertas': 'Central de notificações' }
 const replaced: [RegExp, string[]][] = [
   [/^\.topbar botão "Abrir menu"$/, ['.mobile-bar botão "Abrir menu"']],
   [/^#main campo select-one "Filtrar parcelas"/, ['Todas as parcelas', 'Em aberto', 'Em atraso', 'Pagas', 'Encerradas por acordo'].map(name => `#main botão "${name}"`)],

@@ -51,7 +51,7 @@ O **Dashboard** é o primeiro atalho e o principal destaque do menu. Os demais m
 | Menu lateral e títulos dos grupos | Abrem as telas; os grupos podem ser recolhidos. |
 | Menu no celular | O botão de três linhas abre o painel lateral. Escolher uma tela ou pressionar Escape fecha o painel. |
 | Atualizar dados | Recarrega os dados disponíveis para o usuário. Use após alterações feitas em outra sessão. |
-| Sino de notificações | Para Administrador e Financeiro, leva aos alertas e indica parcelas vencidas ou vencendo hoje. |
+| Sino de notificações | Para Administrador e Financeiro, leva à central e soma as contas a pagar vencidas ou a vencer em até 5 dias com as parcelas a receber vencidas ou vencendo hoje. |
 | Perfil do usuário | Mostra nome e perfil e oferece a opção de sair da conta. |
 | Sol / lua | Alterna o tema sem alterar dados financeiros. |
 | Buscas e filtros | Restringem os registros mostrados na tela correspondente. |
@@ -89,14 +89,25 @@ Em tabelas extensas no celular, deslize horizontalmente dentro da tabela para ve
 
 ## 5. Central de notificações
 
-**Menu:** Visão geral > Central de notificações. **Finalidade:** organizar a cobrança das parcelas.
+**Menu:** Visão geral > Central de notificações. **Finalidade:** antecipar os pagamentos e organizar a cobrança das parcelas.
+
+### Contas a pagar
+
+Reúne todas as despesas com saldo pendente registradas no sistema. O lembrete começa 5 dias antes do vencimento e continua até o pagamento; em pagamentos parciais, vale o saldo restante.
+
+1. Comece por **A pagar até**, que soma as contas vencidas, as de hoje e as dos próximos 5 dias.
+2. Toque em **Vencidas**, **Vencem hoje**, **Próximos 5 dias** ou **Todas em aberto** para filtrar a lista.
+3. Pesquise por conta, fornecedor, imóvel, categoria, valor ou data. Se a conta estiver em outro prazo, use **Ver todos os prazos**.
+4. Use **Pagar** para registrar o pagamento e **Comprovantes** para consultar ou anexar arquivos.
+
+### Parcelas a receber
 
 **Componentes:** cards Parcelas em atraso, Vencem hoje e Próximos vencimentos; tabela Agenda de cobrança; identificação de cliente e imóvel; vencimento, valor, saldo, situação e ações de recebimento/recibo.
 
 1. Comece pelas parcelas em atraso e pelas que vencem hoje.
 2. Localize a parcela na agenda e confira cliente, imóvel e saldo.
 3. Use **Receber** somente após confirmar a entrada do dinheiro.
-4. Ajuste o horizonte de próximos vencimentos em **Configurações > Ajustar antecedência**.
+4. Ajuste o horizonte das parcelas a receber em **Configurações > Ajustar antecedência**.
 
 A central é calculada ao consultar ou atualizar os dados. Não envia mensagens automáticas, notificações agendadas ou lembretes por WhatsApp.
 
@@ -408,7 +419,7 @@ Anexo é um arquivo enviado pelo usuário. Recibo PDF é um documento gerado a p
 2. Informe entre 0 e 60 dias e salve.
 3. Volte à Central de notificações para consultar o horizonte atualizado.
 
-A preferência é individual. Zero considera o próprio dia e os atrasos na agenda, sem antecipar dias futuros. A configuração não agenda envio externo de notificações.
+A preferência é individual e vale para as parcelas a receber; o lembrete de contas a pagar é sempre de 5 dias. Zero considera o próprio dia e os atrasos na agenda, sem antecipar dias futuros. A configuração não agenda envio externo de notificações.
 
 ## 22. Usuários e permissões
 

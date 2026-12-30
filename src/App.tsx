@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { BrowserRouter, NavLink, Route, Routes, Navigate, useLocation } from 'react-router-dom'
 import { ArrowUpRight, Bell, Building2, RefreshCw } from 'lucide-react'
@@ -8,6 +8,7 @@ import { emptyData } from './lib/domain'
 import type { Data, Profile } from './lib/domain'
 import { ThemeToggle } from './components/ThemeToggle'
 import { installmentOutstanding, today } from './lib/domain'
+import { inScope, openPayables, PAYABLE_REMINDER_DAYS } from './lib/payables'
 import { UserMenu } from './components/UserMenu'
 import { Sidebar } from './components/Sidebar'
 import { MobileBar } from './components/MobileBar'
@@ -31,7 +32,9 @@ function Shell({ session }: { session: Session }) {
   const menu = menuPath === location.pathname
   const mobile = useMobileNavigation()
   const closeMenu = useCallback(() => setMenuPath(null), [])
-  const notificationCount = data.installments.filter(item => installmentOutstanding(item) > 0 && item.due_on <= today()).length
+  const dueInstallments = data.installments.filter(item => installmentOutstanding(item) > 0 && item.due_on <= today()).length
+  const duePayables = useMemo(() => profile?.role === 'admin' || profile?.role === 'finance' ? openPayables(data).filter(item => inScope(item, 'attention')).length : 0, [data, profile?.role])
+  const notificationCount = dueInstallments + duePayables
   const reload = useCallback(async () => {
     setLoading(true); setError(''); setNoAccess(false)
     try {
@@ -57,7 +60,7 @@ function Shell({ session }: { session: Session }) {
   async function logout() { const { error: failure } = await supabase.auth.signOut({ scope: 'local' }); if (failure) setError('Não foi possível sair. Tente novamente.') }
   if (noAccess) return <div className="access-state"><Building2 size={36} /><h1>Conta indisponível</h1><p>Este acesso está desativado ou não pôde ser carregado. Verifique a conta com o responsável pelo sistema.</p><button onClick={() => void reload()}>Verificar novamente</button><button className="secondary" onClick={() => void logout()}>Sair</button></div>
   return <div className="app-shell"><a className="skip-link" href="#main">Ir para o conteúdo</a><Sidebar profile={profile} open={menu} onClose={closeMenu} onLogout={() => void logout()} />
-  <div className="main-wrap" inert={mobile && menu}><header className="topbar"><span className="topbar-title">{appRoutes.find(item => item.path === location.pathname)?.label || 'Dashboard'}</span><div className="topbar-right"><button className="icon-button refresh-button" onClick={() => void reload()} disabled={loading} aria-label="Atualizar dados"><RefreshCw size={18} className={loading ? 'spin' : ''} /></button><ThemeToggle /><NavLink className="icon-button notification-button" to={profile?.role === 'works' || profile?.role === 'sales' ? '/' : '/alertas'} aria-label={`Ver alertas${notificationCount ? `: ${notificationCount} parcelas vencidas ou vencendo hoje` : ''}`}><Bell size={19} />{notificationCount ? <span className="notification-count" aria-hidden="true">{notificationCount > 99 ? '99+' : notificationCount}</span> : null}</NavLink><UserMenu profile={profile} onLogout={() => void logout()} /></div></header>
+  <div className="main-wrap" inert={mobile && menu}><header className="topbar"><span className="topbar-title">{appRoutes.find(item => item.path === location.pathname)?.label || 'Dashboard'}</span><div className="topbar-right"><button className="icon-button refresh-button" onClick={() => void reload()} disabled={loading} aria-label="Atualizar dados"><RefreshCw size={18} className={loading ? 'spin' : ''} /></button><ThemeToggle /><NavLink className="icon-button notification-button" to={profile?.role === 'works' || profile?.role === 'sales' ? '/' : '/alertas'} aria-label={`Ver alertas${notificationCount ? `: ${[duePayables ? `contas a pagar vencidas ou a vencer em até ${PAYABLE_REMINDER_DAYS} dias: ${duePayables}` : '', dueInstallments ? `parcelas a receber vencidas ou vencendo hoje: ${dueInstallments}` : ''].filter(Boolean).join('; ')}` : ''}`}><Bell size={19} />{notificationCount ? <span className="notification-count" aria-hidden="true">{notificationCount > 99 ? '99+' : notificationCount}</span> : null}</NavLink><UserMenu profile={profile} onLogout={() => void logout()} /></div></header>
     <main id="main" className="content" aria-busy={loading}>{error ? <div role="alert" className="notice error">Não foi possível atualizar os dados: {error}<button className="secondary" onClick={() => void reload()}>Tentar novamente</button></div> : null}
       {loading && !profile ? <div className="loading" role="status"><RefreshCw className="spin" />Carregando sua operação…</div> : profile ? <Routes>{appRoutes.filter(item => item.roles.includes(profile.role)).map(item => <Route key={item.path} path={item.path} element={item.path === '/relatorios' ? <Reports data={data} /> : item.path === '/fichas' ? <FinancialRecords data={data} /> : item.path === '/inventario' ? <Inventory data={data} refresh={reload} /> : item.path === '/alocacao-de-equipe' ? <TeamAllocations data={data} refresh={reload} /> : item.path === '/fornecedores/trabalhador' ? <WorkerRecord data={data} role={profile.role} refresh={reload} /> : <Workspace key={item.path} path={item.workspace || item.path} contactScope={item.contactScope} propertyScope={item.propertyScope} expenseScope={item.expenseScope} financialSegment={item.segment} accessPage={item.path === '/usuarios'} data={data} profile={profile} refresh={reload} />} />)}<Route path="*" element={<Navigate to={DEFAULT_ROUTE} replace />} /></Routes> : null}
       <footer className="page-footer"><span>Finance Imob</span><span>Organização para crescer <ArrowUpRight size={13} /></span></footer>

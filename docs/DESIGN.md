@@ -29,6 +29,7 @@ Ferramenta interna de gestão imobiliária e financeira. O uso padrão é no com
 - `FilterPanel`: busca e período à vista; os outros filtros abrem em "Filtros", com a contagem dos que estão em uso.
 - `Sidebar`: o Dashboard fica em destaque no topo, fora dos grupos.
 - `MobileBar`: quatro atalhos por perfil, definidos em `mobileShortcuts` (`src/lib/navigation.ts`), e o menu completo.
+- `PayablesAgenda`: contas a pagar por urgência. Os quadros de prazo somam os valores e filtram a lista; vermelho é vencida, amarelo é hoje.
 - `Skyline`: prédios decorativos do card de saldo, com o mesmo volume das barras do gráfico. No tema escuro, esse card é o ponto mais escuro da tela.
 - `CashFlowChart`: barras 3D com entradas em índigo e saídas em laranja. As cores foram escolhidas para serem distinguíveis também por pessoas daltônicas.
 
