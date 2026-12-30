@@ -91,23 +91,24 @@ Em tabelas extensas no celular, deslize horizontalmente dentro da tabela para ve
 
 **Menu:** Visão geral > Central de notificações. **Finalidade:** antecipar os pagamentos e organizar a cobrança das parcelas.
 
+### Pesquisa e visão
+
+A pesquisa do topo vale para contas a pagar e parcelas a receber em aberto. Use pessoa, conta, imóvel, categoria, valor ou data; as palavras podem vir em qualquer ordem e sem acento. Se o registro estiver em outro prazo, use **Ver todos os prazos**. Os botões **Pagar e receber**, **Só a pagar** e **Só a receber** definem o que aparece.
+
+Em cada lado, os quadros somam os valores e filtram a lista: atrasadas, as que vencem hoje, as dos próximos dias e todas em aberto. A lista começa pela mais atrasada e mostra 10 registros; **Mostrar mais** exibe o restante.
+
 ### Contas a pagar
 
 Reúne todas as despesas com saldo pendente registradas no sistema. O lembrete começa 5 dias antes do vencimento e continua até o pagamento; em pagamentos parciais, vale o saldo restante.
 
 1. Comece por **A pagar até**, que soma as contas vencidas, as de hoje e as dos próximos 5 dias.
-2. Toque em **Vencidas**, **Vencem hoje**, **Próximos 5 dias** ou **Todas em aberto** para filtrar a lista.
-3. Pesquise por conta, fornecedor, imóvel, categoria, valor ou data. Se a conta estiver em outro prazo, use **Ver todos os prazos**.
-4. Use **Pagar** para registrar o pagamento e **Comprovantes** para consultar ou anexar arquivos.
+2. Use **Pagar** para registrar o pagamento e **Comprovantes** para consultar ou anexar arquivos.
 
 ### Parcelas a receber
 
-**Componentes:** cards Parcelas em atraso, Vencem hoje e Próximos vencimentos; tabela Agenda de cobrança; identificação de cliente e imóvel; vencimento, valor, saldo, situação e ações de recebimento/recibo.
-
-1. Comece pelas parcelas em atraso e pelas que vencem hoje.
-2. Localize a parcela na agenda e confira cliente, imóvel e saldo.
-3. Use **Receber** somente após confirmar a entrada do dinheiro.
-4. Ajuste o horizonte das parcelas a receber em **Configurações > Ajustar antecedência**.
+1. Comece por **A receber até** ou por **Parcelas em atraso**.
+2. Confira cliente, imóvel e saldo e use **Receber** somente após confirmar a entrada do dinheiro.
+3. Ajuste o prazo de aviso das parcelas em **Configurações > Ajustar antecedência**.
 
 A central é calculada ao consultar ou atualizar os dados. Não envia mensagens automáticas, notificações agendadas ou lembretes por WhatsApp.
 

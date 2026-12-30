@@ -17,6 +17,10 @@ const replaced: [RegExp, string[]][] = [
   // Fatias da rosca de despesas: categoria, valor e percentual agora ficam sempre visíveis nas barras.
   [/^#main botão ".+R\$ [\d.,]+%"$/, []],
 ]
+// Os quadros de parcelas passaram a mostrar valor e quantidade juntos e a filtrar a agenda.
+const reworded: Record<string, string[]> = {
+  '/alertas': ['Agenda de cobrança', 'Parcelas vencidas e próximas de vencer · atualização a cada consulta', 'Priorize os recebimentos do dia', 'Próximos vencimentos', 'Nos próximos 7 dias', 'R$ 19.806,60 em aberto', '1', '2'],
+}
 const accepted = (item: string, current: string[]) => replaced.some(([rule, substitutes]) => rule.test(item) && substitutes.every(name => current.includes(name)))
 
 for (const role of roles) for (const [device, viewport] of Object.entries(viewports)) {
@@ -35,7 +39,7 @@ for (const role of roles) for (const [device, viewport] of Object.entries(viewpo
       if (record) { reference[path] = current; continue }
       expect.soft(missing(reference[path].controls, current.controls).filter(item => !accepted(item, current.controls)), `controles em ${path}`).toEqual([])
       expect.soft(missing(reference[path].dialogs || [], current.dialogs || []), `formulários em ${path}`).toEqual([])
-      expect.soft(missing(reference[path].texts || [], current.texts || []).filter(item => !decorative.includes(item) && !current.texts?.includes(renamed[item]) && !current.texts?.includes(`R$ ${item}`)), `textos em ${path}`).toEqual([])
+      expect.soft(missing(reference[path].texts || [], current.texts || []).filter(item => !decorative.includes(item) && !reworded[path]?.includes(item) && !current.texts?.includes(renamed[item]) && !current.texts?.includes(`R$ ${item}`)), `textos em ${path}`).toEqual([])
     }
     if (record) { mkdirSync('tests/ui/reference', { recursive: true }); writeFileSync(file, `${JSON.stringify(reference, null, 1)}\n`) }
     expect(errors).toEqual([])
