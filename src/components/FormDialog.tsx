@@ -33,7 +33,7 @@ export function FormDialog({ title, fields, onClose, onSave, children, submitLab
     }
   }
   return <dialog ref={dialog} onCancel={event => { event.preventDefault(); if (!busy) onClose() }} aria-labelledby="dialog-title">
-    <div className="dialog-heading"><div><p className="eyebrow">FINANCE IMOB</p><h2 id="dialog-title">{title}</h2></div><button className="icon-button" type="button" onClick={onClose} disabled={busy} aria-label="Fechar"><X size={20} /></button></div>
+    <div className="dialog-heading"><div><h2 id="dialog-title">{title}</h2></div><button className="icon-button" type="button" onClick={onClose} disabled={busy} aria-label="Fechar"><X size={20} /></button></div>
     <form onSubmit={submit} onChange={tracksValues ? event => {
       const currentValues = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>
       setValues(previous => ({ ...previous, ...currentValues }))

@@ -6,14 +6,17 @@ export async function controls(page: Page): Promise<string[]> {
   if (await menu.isVisible()) { await menu.click(); await page.waitForTimeout(250) }
   const navigation = await collect(page, '#app-sidebar')
   if (await page.locator('.menu-overlay').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(250) }
-  return [...navigation, ...await collect(page, '.topbar'), ...await collect(page, '#main')].sort()
+  return [...navigation, ...await collect(page, '.topbar'), ...await collect(page, '.mobile-bar'), ...await collect(page, '#main')].sort()
 }
 
 function collect(page: Page, selector: string) {
   return page.evaluate(root => {
     const clean = (value?: string | null) => (value || '').replace(/\s+/g, ' ').trim()
-    const area = document.querySelector<HTMLElement>(root)!
+    const area = document.querySelector<HTMLElement>(root)
+    if (!area) return []
     for (const node of area.querySelectorAll('details')) node.open = true
+    for (const node of area.querySelectorAll('.filter-extra')) node.classList.add('open')
+    for (const node of area.querySelectorAll('.filters')) node.classList.add('is-open')
     const found: string[] = []
     const seen = new Set<Element>()
     const read = (scope: Element) => {
@@ -42,7 +45,7 @@ const skip = /Exportar|CSV|PDF|Gerando|Hoje|Esta semana|Este (mês|ano)|Limpar|R
 
 /** Abre cada ação da tela e registra o formulário exibido. */
 export async function dialogs(page: Page): Promise<string[]> {
-  const names = await page.evaluate(() => [...new Set([...document.querySelectorAll<HTMLElement>('#main button:not([popovertarget])')]
+  const names = await page.evaluate(() => [...new Set([...document.querySelectorAll<HTMLElement>('#main button:not([popovertarget], [aria-pressed], [aria-expanded])')]
     .filter(node => !(node as HTMLButtonElement).disabled)
     .map(node => (node.getAttribute('aria-label') || node.textContent || '').replace(/\s+/g, ' ').trim()))])
   const found: string[] = []

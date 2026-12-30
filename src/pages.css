@@ -1,0 +1,86 @@
+/* Imóveis */
+.property-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 16px; margin-bottom: 18px; }
+.property-card { display: flex; flex-direction: column; padding: 16px; }
+.property-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.property-top h2 { margin: 0; overflow-wrap: anywhere; }
+.property-top p { margin: 1px 0 0; font-size: 13px; color: var(--text-secondary); overflow-wrap: anywhere; }
+.stage { margin-top: 14px; }
+.stage-track { display: flex; gap: 4px; margin-bottom: 6px; }
+.stage-track i { flex: 1; height: 6px; border-radius: 3px; background: var(--border-subtle); }
+.stage-track i.done { background: var(--color-accent); }
+.stage-label { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }
+.stage-label span { color: var(--text-secondary); }
+.property-price { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 12px 0 8px; }
+.property-price > span { font-size: 13px; color: var(--text-secondary); }
+.property-price > strong { font-family: Manrope, sans-serif; font-size: 20px; font-weight: 800; letter-spacing: -.6px; font-variant-numeric: tabular-nums; }
+.property-metadata { margin-bottom: 12px; }
+.property-metadata > div { padding: 6px 0; }
+.property-metadata dd { max-width: 62%; overflow-wrap: anywhere; }
+.property-actions { display: flex; gap: 6px; margin-top: auto; }
+.property-actions > :not(.row-menu-trigger, .row-menu) { flex: 1 1 auto; min-height: 40px; }
+.property-actions > .row-menu-trigger { min-height: 40px; width: 40px; }
+.work-card { padding: 16px; margin: 0; }
+.work-card dl { margin-top: 10px; }
+.work-card dl > div:nth-last-child(-n+3) dd { font-weight: 600; }
+
+/* Financeiro, filtros e fichas */
+.account-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; margin-bottom: 18px; }
+.account { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; margin: 0; padding: 14px 16px; }
+.account > svg { display: none; }
+.account > * { grid-column: 1 / -1; }
+.account > span { font-size: 13px; color: var(--text-secondary); }
+.account > strong { font-family: Manrope, sans-serif; font-size: 21px; font-weight: 800; letter-spacing: -.6px; font-variant-numeric: tabular-nums; }
+.account > button { margin-top: 9px; }
+.filters { padding: 14px 16px; }
+.filter-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.filter-row > .filter-search { flex: 1 1 260px; }
+.filter-period { display: flex; align-items: flex-end; gap: 10px; }
+.filter-period > label { width: 150px; }
+.filter-period > label:has(select) { width: 180px; }
+.filter-toggle .badge { margin-left: 2px; padding: 0 7px; background: var(--accent-bg); color: var(--accent-ink); }
+.filter-shortcuts { margin-top: 10px; }
+.filter-extra { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-subtle); }
+.filter-extra:not(.open) { display: none; }
+.financial-filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; }
+.filter-active { margin: 10px 0 0; font-size: 13px; color: var(--accent-ink); font-weight: 600; }
+.filters > .notice { margin: 12px 0 0; }
+.record-picker { display: grid; grid-template-columns: minmax(170px, 1fr) minmax(240px, 3fr); gap: 14px; padding: 14px 16px; }
+.record-identity { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; }
+.record-identity h2 { font-size: 20px; }
+.record-identity p { margin: 0; font-size: 13px; color: var(--text-secondary); }
+.report-export { min-width: 0; }
+.commercial-history { display: grid; gap: 10px; }
+.commercial-history article { padding: 13px 14px; border: 1px solid var(--border-subtle); border-radius: 10px; overflow-wrap: anywhere; }
+.commercial-history small { display: block; margin: 6px 0; }
+.commercial-history p { margin-bottom: 0; }
+.purchase-description { min-width: 200px; max-width: 380px; overflow-wrap: anywhere; }
+.work-equipment { border-top: 1px solid var(--border-subtle); }
+.settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.settings-card { margin: 0; padding: 20px; }
+.settings-card h2 { margin-top: 12px; }
+.settings-card > h2:first-child { margin-top: 0; }
+.settings-card p { font-size: 13px; color: var(--text-secondary); }
+@media (max-width: 767px) {
+  .property-grid { gap: 14px; }
+  .property-actions > :not(.row-menu-trigger, .row-menu), .property-actions > .row-menu-trigger { min-height: 44px; }
+  .property-actions > .row-menu-trigger { width: 44px; }
+  .account-grid { gap: 10px; margin-bottom: 14px; }
+  .filters { padding: 12px; }
+  .filter-row { gap: 8px; }
+  .filter-row > .filter-search { flex-basis: 150px; }
+  .filter-search > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .filter-period { order: 3; flex-wrap: wrap; width: 100%; }
+  .filter-period > label { flex: 1 1 40%; width: auto; min-width: 0; }
+  .filter-period > label:has(select) { flex-basis: 100%; }
+  .filters:not(.is-open) :is(.filter-period, .filter-shortcuts, .filter-reset) { display: none; }
+  .filter-reset { order: 4; width: 100%; }
+  .financial-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .financial-filter-grid > label:not(:has([type=date])) { grid-column: 1 / -1; }
+  .record-picker { grid-template-columns: 1fr; padding: 12px; }
+  .record-identity { flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; }
+  .report-export .row-actions > button { flex: 1; padding: 0 6px; white-space: nowrap; }
+  .report-export svg { display: none; }
+  .report-export, .panel-heading > div:has(> .report-export) { width: 100%; }
+  .purchase-description { max-width: none; min-width: 0; }
+}
+.panel-filter { max-width: 420px; padding: 0 18px 14px; }

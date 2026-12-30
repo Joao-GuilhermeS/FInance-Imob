@@ -33,7 +33,7 @@ export function TeamAllocations({ data, refresh }: Props) {
           <div><h2>{workLabel(work)}</h2><p>Custo de mão de obra {money(total.cost)} · Pago líquido {money(total.paid)}</p></div>
           <button type="button" disabled={allocations.length === workers.size} onClick={() => setAction({ propertyId: work.id })}>Vincular trabalhador</button>
         </div>
-        <FinanceTable headers={['Trabalhador', 'Função', 'Custo registrado', 'Pago líquido', 'Ações']}
+        <FinanceTable headers={['Trabalhador', 'Função', 'Custo registrado', 'Pago líquido', 'Ações']} numeric={['Custo registrado', 'Pago líquido']}
           empty={!allocations.length ? 'Nenhum trabalhador vinculado' : undefined}>
           {allocations.map(allocation => {
             const worker = workers.get(allocation.worker_id)!
@@ -82,7 +82,7 @@ function WorkerDetails({ data, refresh, role, workerId }: Props & { role: Role; 
   const hasDestination = data.properties.some(item => isOngoingWork(item) && item.id !== current?.property_id)
 
   return <>
-    <section className="page-heading">
+    <section className="page-heading keep-title">
       <div><h1>{worker.name}</h1><p>{worker.profession}</p></div>
       <Link className="inline-link" to="/fornecedores">Fornecedores e trabalhadores</Link>
     </section>
@@ -99,18 +99,18 @@ function WorkerDetails({ data, refresh, role, workerId }: Props & { role: Role; 
           <td>{item.ended_at ? allocationDate(item.ended_at) : 'Ativo'}</td></tr>)}
       </FinanceTable>
     </section>
-    <section className="panel statement-filters">
+    <section className="panel">
       <div className="panel-heading"><div><h2>Histórico de pagamentos</h2></div>
         {finance ? <ReportExport report={statementReport(paymentLedger, filters)} /> : null}
       </div>
-      <div className="financial-filter-grid">
+      <div className="panel-filter">
         <label>Obra<select value={property} onChange={event => setProperty(event.target.value)}>
           <option value="">Todas</option>
           {data.properties.map(item => <option key={item.id} value={item.id}>{workLabel(item)}</option>)}
         </select></label>
       </div>
       {finance ? <LedgerTable entries={movements} data={data} propertyColumn /> :
-        <FinanceTable headers={['Data', 'Despesa', 'Obra', 'Valor', 'Movimentação']}
+        <FinanceTable headers={['Data', 'Despesa', 'Obra', 'Valor', 'Movimentação']} numeric={['Valor']} title="Despesa"
           empty={!workPayments.length ? 'Nenhum pagamento encontrado' : undefined}>
           {workPayments.map(item => <tr key={item.id}>
             <td>{dateLabel(item.occurred_on)}</td><td>{expenses.get(item.expense_id)?.description}</td><td>{label(item.property_id)}</td>

@@ -1,13 +1,41 @@
 # Direção visual
 
-Produto: ferramenta interna de gestão imobiliária e financeira, com uso em computador e celular.
+Ferramenta interna de gestão imobiliária e financeira. O uso padrão é no computador; o celular é um uso completo, com layout próprio.
 
-A busca UI/UX retornou uma composição promocional Enterprise Gateway, inadequada ao fluxo operacional. A direção foi adaptada para uma interface de trabalho: navegação lateral persistente, hierarquia de indicadores e tabelas, filtros explícitos e estados vazios reais. Não há números fictícios no dashboard.
+## Base
 
-- Azul escuro `#102b38` para navegação e saldo; verde `#166b58` para ações e entradas.
-- Fundo claro `#f5f7f9`, painéis brancos e bordas discretas.
-- Manrope nos títulos; DM Sans no conteúdo, com fontes sans-serif locais como fallback.
-- Ícones Lucide, rótulos em todos os formulários, controles nativos e foco visível.
-- Status apresentados em texto e cor; pagamento parcial pode também estar atrasado.
-- Navegação em menu lateral no celular, diálogo nativo com foco contido, suporte a movimento reduzido.
-- Layouts responsivos em 700, 900 e 1200 px; tabelas mantêm rolagem em seu próprio contêiner.
+- Os tokens ficam em `src/theme.css`, para os temas claro e escuro. Use sempre as variáveis, nunca cores soltas.
+- Índigo (`--color-accent`) é reservado para a ação principal, o item ativo e os links. Verde e vermelho indicam valor ou situação, sempre com texto ou sinal junto.
+- Há um único bloco escuro em destaque por tela: o número mais importante.
+- Manrope nos títulos e valores; DM Sans no restante. O menor texto tem 12 px.
+- Contraste mínimo de 4,5:1 nos textos, foco visível e suporte a movimento reduzido.
+
+## Estilos
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| `theme.css` | Tokens dos dois temas |
+| `index.css` | Elementos comuns: botões, campos, painéis, avisos, diálogos |
+| `layout.css` | Menu lateral, topo e barra inferior |
+| `tables.css` | Tabelas, cartões no celular e menu "…" |
+| `pages.css` | Filtros e telas específicas |
+| `dashboard.css` | Dashboard e gráfico 3D |
+| `auth.css` | Entrada no sistema |
+
+## Componentes
+
+- `DataTable` (usado por `FinanceTable`): tabela com cabeçalho fixo no computador e cartões no celular, a partir das mesmas linhas. Informe em `numeric` as colunas de valores. No celular, `title` e `value` formam o topo do cartão.
+- `RowMenu`: no máximo duas ações visíveis por linha; as demais ficam em "…". Ações destrutivas vão em `danger`.
+- `FilterPanel`: busca e período à vista; os outros filtros abrem em "Filtros", com a contagem dos que estão em uso.
+- `MobileBar`: quatro atalhos por perfil, definidos em `mobileShortcuts` (`src/lib/navigation.ts`), e o menu completo.
+- `CashFlowChart`: barras 3D com entradas em índigo e saídas em laranja. As cores foram escolhidas para serem distinguíveis também por pessoas daltônicas.
+
+## Larguras
+
+- Até 767 px: cartões no lugar de tabelas, diálogos em tela cheia, botão de salvar sempre visível.
+- Até 1023 px: barra inferior no lugar do menu lateral.
+- A página nunca rola para o lado. Uma tabela larga rola dentro do próprio contêiner.
+
+## Conferência
+
+`npm run test:ui` abre todas as telas nos quatro perfis, no computador e no celular, com dados fictícios, e compara botões, links, campos e textos com `tests/ui/reference/`. Mudanças intencionais ficam listadas em `tests/ui/preservation.pw.ts`. Fora do ambiente padrão do Playwright, informe o navegador em `CHROMIUM_PATH`.

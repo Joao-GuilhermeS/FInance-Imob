@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { appRoutes, navigationGroups } from './navigation'
+import { appRoutes, mobileShortcuts, navigationGroups } from './navigation'
 it('organiza 18 módulos reais sem estoque e mantém destinos exclusivos e grupos válidos', () => {
   const visible = appRoutes.filter(item => item.group)
   expect(visible).toHaveLength(18)
@@ -13,4 +13,10 @@ it('restringe financeiro a seus perfis e preserva reservas/fichas em links inter
   expect(appRoutes.find(item => item.path === '/clientes')?.roles).not.toContain('works')
   expect(appRoutes.find(item => item.path === '/reservas')?.group).toBeUndefined()
   expect(appRoutes.find(item => item.path === '/fichas')?.roles).toContain('finance')
+})
+it('oferece no celular quatro atalhos distintos, todos liberados para o perfil', () => {
+  for (const [role, shortcuts] of Object.entries(mobileShortcuts)) {
+    expect(new Set(shortcuts.map(item => item.path)).size).toBe(4)
+    for (const { path } of shortcuts) expect(appRoutes.find(item => item.path === path)?.roles).toContain(role)
+  }
 })

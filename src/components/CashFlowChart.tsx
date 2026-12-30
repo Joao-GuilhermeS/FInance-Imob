@@ -8,15 +8,13 @@ const signed = (cents: number) => `${cents >= 0 ? '+' : '−'} ${money(Math.abs(
 
 function VolumeBar({ x, y, width, height, gradient, reflection, negative = false }: { x: number; y: number; width: number; height: number; gradient: string; reflection: string; negative?: boolean }) {
   if (!height) return null
-  const depth = Math.min(4, width * .28)
-  const offset = negative ? depth : -depth
-  const cap = negative ? y + height : y
+  const depth = Math.min(9, width * .42)
+  const offset = -depth * .7
   return <g className={`bar-volume ${negative ? 'volume-outcome' : 'volume-income'}`} aria-hidden="true">
-    <rect x={x + depth} y={y + offset} width={width} height={height} rx="2" className="bar-back" />
     <polygon points={`${x + width},${y} ${x + width + depth},${y + offset} ${x + width + depth},${y + height + offset} ${x + width},${y + height}`} className="bar-side" />
-    <polygon points={`${x},${cap} ${x + depth},${cap + offset} ${x + width + depth},${cap + offset} ${x + width},${cap}`} className="bar-cap" />
-    <rect x={x} y={y} width={width} height={height} rx="2" fill={`url(#${gradient})`} className="bar-front" />
-    <rect x={x + .5} y={y + .5} width={Math.max(0, width - 1)} height={Math.max(0, height - 1)} rx="2" fill={`url(#${reflection})`} className="bar-reflection" />
+    <polygon points={`${x},${y} ${x + depth},${y + offset} ${x + width + depth},${y + offset} ${x + width},${y}`} className="bar-cap" />
+    <rect x={x} y={y} width={width} height={height} fill={`url(#${gradient})`} className="bar-front" />
+    <rect x={x} y={y} width={width} height={height} fill={`url(#${reflection})`} className="bar-reflection" />
     <line x1={x + 1} x2={x + width - 1} y1={y + .5} y2={y + .5} className="bar-highlight" />
   </g>
 }
@@ -45,37 +43,40 @@ export function CashFlowChart({ buckets }: { buckets: CashBucket[] }) {
   const ticks = Array.from({ length: Math.round((max - min) / step) + 1 }, (_, i) => max - i * step)
   const scale = (value: number) => 20 + (max - value) / (max - min) * 188
   const baseline = scale(0)
-  const width = (canvasWidth - 90) / Math.max(buckets.length, 1)
-  const bar = Math.min(20, width * .26)
-  const labelStep = Math.max(1, Math.ceil((buckets.length - 1) / Math.max(1, Math.floor((canvasWidth - 90) / 68) - 1)))
-  const tooltipLeft = Math.max(12, Math.min(canvasWidth - 252, 65 + (selected ?? 0) * width - 90))
+  const width = (canvasWidth - 80) / Math.max(buckets.length, 1)
+  const center = (index: number) => 58 + (index + .5) * width
+  const bar = Math.min(24, width * .33)
+  const resultPoints = buckets.map((item, index) => `${center(index)},${scale(item.result)}`).join(' ')
+  const labelStep = Math.max(1, Math.ceil((buckets.length - 1) / Math.max(1, Math.floor((canvasWidth - 80) / 48) - 1)))
+  // O quadro de valores fica ao lado do intervalo, para não cobrir as barras consultadas.
+  const middle = center(selected ?? 0), side = middle < canvasWidth / 2 ? middle + width / 2 + 10 : middle - width / 2 - 250
+  const tooltipLeft = Math.max(12, Math.min(canvasWidth - 252, side))
 
-  return <section className="panel chart-panel bento-chart bento-surface" aria-label="Fluxo de caixa">
-    <div className="panel-heading"><div><h2>Fluxo de caixa</h2><p>Entradas, saídas e resultado no período</p></div><span className="bento-live"><i aria-hidden="true" />Realizado</span></div>
-    <div className="chart-legend"><span className="chart-unit">Valores em R$</span><span><i className="legend-dot revenue" />+ Entradas</span><span><i className="legend-dot expense" />− Saídas</span><span><i className="legend-dot result" />Resultado</span></div>
+  return <section className="panel cash-flow" aria-label="Fluxo de caixa">
+    <div className="panel-heading"><div><h2>Fluxo de caixa</h2><p>Entradas, saídas e resultado no período</p><p><span>Realizado</span> · <span>Valores em R$</span></p></div><div className="chart-legend"><span><i className="legend-dot revenue" />+ Entradas</span><span><i className="legend-dot expense" />− Saídas</span><span><i className="legend-dot result" />Resultado</span></div></div>
     {!hasEntries ? <div className="chart-empty"><BarChart3 size={30} aria-hidden="true" /><strong>Sem movimentações neste período</strong><p>Os lançamentos confirmados aparecerão aqui.</p></div> : <div className="cash-chart">
       <div className="chart-canvas" ref={canvas}>
         <svg viewBox={`0 0 ${canvasWidth} 250`} role="group" aria-label="Gráfico de fluxo de caixa. Consulte os valores por intervalo com Tab ou na tabela de dados.">
           <defs>
-            <linearGradient id={incomeGradient} x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="var(--flow-income-top)" stopOpacity=".88" /><stop offset="45%" stopColor="var(--flow-income-bottom)" stopOpacity=".58" /><stop offset="100%" stopColor="var(--flow-income-bottom)" stopOpacity=".22" /></linearGradient>
-            <linearGradient id={outcomeGradient} x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="var(--flow-outcome-top)" stopOpacity=".8" /><stop offset="55%" stopColor="var(--flow-outcome-bottom)" stopOpacity=".48" /><stop offset="100%" stopColor="var(--flow-outcome-bottom)" stopOpacity=".16" /></linearGradient>
-            <linearGradient id={reflectionGradient} x1="0" x2="1" y1="0" y2="0"><stop offset="0%" stopColor="#ffffff" stopOpacity=".02" /><stop offset="24%" stopColor="#ffffff" stopOpacity=".36" /><stop offset="45%" stopColor="#ffffff" stopOpacity=".08" /><stop offset="100%" stopColor="#ffffff" stopOpacity="0" /></linearGradient>
+            <linearGradient id={incomeGradient} x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="var(--flow-income-top)" /><stop offset="100%" stopColor="var(--flow-income)" /></linearGradient>
+            <linearGradient id={outcomeGradient} x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="var(--flow-outcome-top)" /><stop offset="100%" stopColor="var(--flow-outcome)" /></linearGradient>
+            <linearGradient id={reflectionGradient} x1="0" x2="1" y1="0" y2="0"><stop offset="0%" stopColor="#ffffff" stopOpacity="0" /><stop offset="28%" stopColor="#ffffff" stopOpacity=".38" /><stop offset="55%" stopColor="#ffffff" stopOpacity="0" /><stop offset="100%" stopColor="#ffffff" stopOpacity="0" /></linearGradient>
           </defs>
           {ticks.map(value => <g key={value}><line x1="60" x2={canvasWidth - 20} y1={scale(value)} y2={scale(value)} className="chart-gridline" /><text x="48" y={scale(value) + 4} textAnchor="end" className="chart-axis">{compact(value)}</text></g>)}
           <line x1="60" x2={canvasWidth - 20} y1={baseline} y2={baseline} className="chart-baseline" />
           {buckets.map((item, index) => {
-            const x = 65 + index * width
+            const x = center(index) - bar - 2
             return <g key={item.from} tabIndex={0} role="img" aria-label={`${dateLabel(item.from)} a ${dateLabel(item.to)}: entradas ${money(item.income)}, saídas ${money(item.outcome)}, resultado ${money(item.result)}`} onPointerEnter={event => { if (event.pointerType === 'mouse') setSelected(index) }} onPointerLeave={event => { if (event.pointerType === 'mouse' && document.activeElement !== event.currentTarget) setSelected(null) }} onFocus={() => setSelected(index)} onBlur={() => setSelected(null)} className={`chart-group${selected === index ? ' is-selected' : ''}`} onClick={() => setSelected(index)} onKeyDown={event => { if (event.key === 'Escape') setSelected(null); if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelected(index) } }}>
-              <rect x={x - 4} y="12" width={width - 4} height="204" fill="transparent" />
+              <rect x={center(index) - width / 2 + 1} y="12" width={Math.max(1, width - 2)} height="204" fill="transparent" />
               <VolumeBar x={x} y={scale(item.income)} width={bar} height={Math.max(item.income ? 1 : 0, baseline - scale(item.income))} gradient={incomeGradient} reflection={reflectionGradient} />
-              <VolumeBar x={x + bar + 4} y={baseline} width={bar} height={Math.max(item.outcome ? 1 : 0, scale(-item.outcome) - baseline)} gradient={outcomeGradient} reflection={reflectionGradient} negative />
-              {(index === buckets.length - 1 || index % labelStep === 0 && index < buckets.length - 1 - labelStep / 2) ? <text x={x + bar} y="237" textAnchor="middle" className="chart-axis">{item.label}</text> : null}
+              <VolumeBar x={center(index) + 2} y={baseline} width={bar} height={Math.max(item.outcome ? 1 : 0, scale(-item.outcome) - baseline)} gradient={outcomeGradient} reflection={reflectionGradient} negative />
+              {(index === buckets.length - 1 || index % labelStep === 0 && index < buckets.length - 1 - labelStep / 2) ? <text x={center(index)} y="237" textAnchor="middle" className="chart-axis">{item.label.replace(' de ', '/')}</text> : null}
             </g>
           })}
-          <polyline points={buckets.map((item, index) => `${65 + index * width + bar},${scale(item.result)}`).join(' ')} className="chart-result-line" />
-          {buckets.map((item, index) => <circle key={item.from} cx={65 + index * width + bar} cy={scale(item.result)} r={selected === index ? 5 : 3} className="chart-result-dot" />)}
+          <polyline points={resultPoints} className="chart-result-halo" /><polyline points={resultPoints} className="chart-result-line" />
+          {buckets.map((item, index) => <circle key={item.from} cx={center(index)} cy={scale(item.result)} r={selected === index ? 5 : buckets.length > 20 ? 3 : 4} className="chart-result-dot" />)}
         </svg>
-        {active ? <div className="bento-tooltip" style={{ left: tooltipLeft }} role="status"><strong>{dateLabel(active.from)} - {dateLabel(active.to)}</strong><dl><div><dt>+ Entradas</dt><dd>{money(active.income)}</dd></div><div><dt>− Saídas</dt><dd>{money(active.outcome)}</dd></div><div><dt>Resultado</dt><dd>{signed(active.result)}</dd></div></dl></div> : null}
+        {active ? <div className="chart-tooltip" style={{ left: tooltipLeft }} role="status"><strong>{dateLabel(active.from)} - {dateLabel(active.to)}</strong><dl><div><dt>+ Entradas</dt><dd>{money(active.income)}</dd></div><div><dt>− Saídas</dt><dd>{money(active.outcome)}</dd></div><div><dt>Resultado</dt><dd>{signed(active.result)}</dd></div></dl></div> : null}
       </div>
       <p className="chart-interaction-hint">Selecione um intervalo com mouse, toque ou teclado para ver os valores.</p>
     </div>}

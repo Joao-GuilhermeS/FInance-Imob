@@ -7,7 +7,17 @@ import { open, roles, routes, signIn, viewports } from './session'
 // O teste garante que nenhum botão, link, campo, coluna, formulário ou texto dela deixou de existir.
 const record = Boolean(process.env.GRAVAR_REFERENCIA)
 type Reference = Record<string, { controls: string[]; dialogs?: string[]; texts?: string[] }>
-const removed: RegExp[] = []
+
+// Mudanças intencionais do redesign: o que saiu e o que passou a cumprir a mesma função.
+const decorative = ['GESTÃO DA OPERAÇÃO', 'SEU CENTRO DE DECISÕES', 'ANÁLISE E EXPORTAÇÃO', 'HISTÓRICO FINANCEIRO', 'FICHA DO CLIENTE', 'FICHA DO IMÓVEL', 'TERRENO', 'CASA', '—', 'Período de análise', 'Indicadores e movimentações', 'R$']
+const renamed: Record<string, string> = { 'Editar imóvel': 'Editar', 'Editar venda': 'Editar' }
+const replaced: [RegExp, string[]][] = [
+  [/^\.topbar botão "Abrir menu"$/, ['.mobile-bar botão "Abrir menu"']],
+  [/^#main campo select-one "Filtrar parcelas"/, ['Todas as parcelas', 'Em aberto', 'Em atraso', 'Pagas', 'Encerradas por acordo'].map(name => `#main botão "${name}"`)],
+  // Fatias da rosca de despesas: categoria, valor e percentual agora ficam sempre visíveis nas barras.
+  [/^#main botão ".+R\$ [\d.,]+%"$/, []],
+]
+const accepted = (item: string, current: string[]) => replaced.some(([rule, substitutes]) => rule.test(item) && substitutes.every(name => current.includes(name)))
 
 for (const role of roles) for (const [device, viewport] of Object.entries(viewports)) {
   test(`${role} no ${device} mantém ações, campos e textos`, async ({ page }) => {
@@ -23,9 +33,9 @@ for (const role of roles) for (const [device, viewport] of Object.entries(viewpo
       current.controls = await controls(page)
       if (device === 'desktop') { await open(page, path); current.dialogs = await dialogs(page) }
       if (record) { reference[path] = current; continue }
-      expect.soft(missing(reference[path].controls, current.controls), `controles em ${path}`).toEqual([])
+      expect.soft(missing(reference[path].controls, current.controls).filter(item => !accepted(item, current.controls)), `controles em ${path}`).toEqual([])
       expect.soft(missing(reference[path].dialogs || [], current.dialogs || []), `formulários em ${path}`).toEqual([])
-      expect.soft(missing(reference[path].texts || [], current.texts || []).filter(item => !removed.some(rule => rule.test(item))), `textos em ${path}`).toEqual([])
+      expect.soft(missing(reference[path].texts || [], current.texts || []).filter(item => !decorative.includes(item) && !current.texts?.includes(renamed[item]) && !current.texts?.includes(`R$ ${item}`)), `textos em ${path}`).toEqual([])
     }
     if (record) { mkdirSync('tests/ui/reference', { recursive: true }); writeFileSync(file, `${JSON.stringify(reference, null, 1)}\n`) }
     expect(errors).toEqual([])
