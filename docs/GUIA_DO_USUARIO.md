@@ -379,11 +379,11 @@ Na ficha do imóvel, o custo inclui aquisição uma única vez mais despesas ope
 
 | Relatório | Base de consulta |
 | --- | --- |
-| Extrato financeiro | Data da movimentação, incluindo estornos. |
+| Extrato financeiro | Data da movimentação, incluindo estornos. Quando a pesquisa traz só parcelas, usa as colunas de Recebimentos de parcelas. |
 | Fluxo de caixa por período | Entradas, saídas e resultado em até 12 intervalos; não inclui saldos iniciais. Exige intervalo válido. |
 | Vendas e contratos | Data da venda, valor contratado e situação ativa/cancelada. |
 | Carteira de parcelas | Vencimento; recebido e saldo atuais. Permite Todas, A receber, Vencidas e Pagas. |
-| Recebimentos de parcelas | Movimentos de recebimento de venda e seus estornos, pela data de caixa. |
+| Recebimentos de parcelas | Pagamentos dos clientes e seus estornos, pela data de caixa. Mostra número e vencimento da parcela, valor da parcela, valor pago e saldo atual. |
 | Contas a pagar | Obrigações ainda pendentes, filtradas por vencimento, com saldo atual. |
 | Compras e despesas | Data da compra/contratação; valores pagos e pendentes atuais. |
 | Mão de obra e serviços | Compras/contratações das categorias correspondentes. |
@@ -395,7 +395,7 @@ Na ficha do imóvel, o custo inclui aquisição uma única vez mais despesas ope
 2. Informe os filtros e leia a nota de interpretação abaixo do título.
 3. Confira a tabela e clique no formato desejado. Sem registros, a exportação fica desabilitada.
 
-O PDF é indicado para consulta e impressão; XLSX mantém valores monetários numéricos para análise; CSV facilita importação e conferência em planilhas. Os arquivos reproduzem a seleção, não fazem backup integral do sistema. Registros sem data de compra não aparecem em períodos delimitados por essa data.
+O PDF é indicado para consulta e impressão: traz os critérios da pesquisa, os totais, a tabela e as notas de interpretação; XLSX mantém valores monetários numéricos para análise; CSV facilita importação e conferência em planilhas. Os arquivos reproduzem a seleção, não fazem backup integral do sistema. Registros sem data de compra não aparecem em períodos delimitados por essa data.
 
 ## 20. Documentos, comprovantes e recibos
 

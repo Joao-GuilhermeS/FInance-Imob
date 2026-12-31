@@ -1,8 +1,12 @@
 import { dateLabel, money } from './domain'
 import { downloadCsv } from './financial'
+import { reportPdf } from './report-pdf'
 
-export type ReportColumn = { label: string; kind?: 'money' | 'date' | 'number' }
-export type Report = { title: string; notes: string[]; columns: ReportColumn[]; rows: (string | number)[][] }
+/** `total` soma a coluna no fim do PDF; `optional` a retira do PDF quando está toda vazia. */
+export type ReportColumn = { label: string; kind?: 'money' | 'date' | 'number'; total?: boolean; optional?: boolean }
+/** Partes do cabeçalho do PDF. Sem elas, o PDF mostra as notas. */
+export type ReportDocument = { criteria: [string, string][]; summary: [string, number][]; remarks: string }
+export type Report = { title: string; notes: string[]; columns: ReportColumn[]; rows: (string | number)[][]; document?: ReportDocument }
 export function reportCell(value: string | number, column: ReportColumn) {
   return column.kind === 'money' && typeof value === 'number' ? money(value) : column.kind === 'date' && value ? dateLabel(String(value)) : String(value)
 }
@@ -31,17 +35,7 @@ export async function exportReport(report: Report, format: 'csv' | 'pdf' | 'xlsx
     const buffer = await book.xlsx.writeBuffer()
     saveBlob(new Blob([new Uint8Array(buffer)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `${filename}.xlsx`)
   } else {
-    const [{ jsPDF }, { autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')])
-    const doc = new jsPDF({ orientation: report.columns.length > 5 ? 'landscape' : 'portrait' })
-    const width = doc.internal.pageSize.getWidth()
-    doc.setFontSize(17); doc.text('Finance Imob', 14, 17)
-    doc.setFontSize(12); doc.text(report.title, 14, 25)
-    doc.setFontSize(8)
-    const lines = doc.splitTextToSize([...report.notes, `Emitido em ${stamp}`].join('\n'), width - 28) as string[]
-    doc.text(lines, 14, 32)
-    autoTable(doc, { startY: 35 + lines.length * 4, head: [report.columns.map(column => column.label)], body: report.rows.map(row => row.map((value, i) => reportCell(value, report.columns[i]))), styles: { fontSize: 8, overflow: 'linebreak', cellPadding: 2.5 }, headStyles: { fillColor: [24, 24, 27] }, margin: { bottom: 16 }, horizontalPageBreak: true })
-    const count = doc.getNumberOfPages()
-    for (let page = 1; page <= count; page++) { doc.setPage(page); doc.setFontSize(8); doc.text(`Finance Imob · ${page}/${count}`, 14, doc.internal.pageSize.getHeight() - 7) }
+    const doc = await reportPdf(report, stamp)
     doc.save(`${filename}.pdf`)
   }
 }

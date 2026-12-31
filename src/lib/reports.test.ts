@@ -41,6 +41,38 @@ describe('relatórios financeiros', () => {
     expect(row[3]).toBe(16000); expect(row[6]).toBe('Sem venda ativa')
     expect(row[7]).toBe(-2000)
   })
+  function sale(): Data {
+    const installment = { sale_id: 's', number: 1, amount_cents: 10000, due_on: '2026-11-10', received_cents: 4000, outstanding_cents: 6000, client_name: 'Cliente', property_code: 'C01', status: 'active' as const, schedule_version: 1 }
+    const entry = { account_id: 'bank', property_id: 'house', installment_id: 'i1', expense_id: null, description: 'Parcela', category: 'sale', method: 'Pix', reversal_of: null }
+    const base = fixture()
+    return { ...base,
+      contacts: [...base.contacts, { ...base.contacts[0], id: 'client', name: 'Cliente', kind: 'client' }],
+      sales: [{ id: 's', contact_id: 'client', property_id: 'house', total_cents: 20000, sold_on: '2026-11-01', contacts: { name: 'Cliente' }, properties: { name: 'Casa', code: 'C01' } }],
+      installments: [{ ...installment, id: 'i1' }, { ...installment, id: 'i2', number: 2, received_cents: 0, outstanding_cents: 10000 }],
+      ledger: [...base.ledger, { ...entry, id: 'p1', amount_cents: 4000, occurred_on: '2026-11-08' }, { ...entry, id: 'p2', amount_cents: 3000, occurred_on: '2026-11-09' }, { ...entry, id: 'p3', amount_cents: -3000, occurred_on: '2026-11-10', reversal_of: 'p2' }],
+    }
+  }
+  const cells = (report: ReturnType<typeof statementReport>, label: string) => report.rows.map(row => row[report.columns.findIndex(column => column.label === label)])
+  it('mostra o valor da parcela ao lado do valor pago', () => {
+    for (const report of [buildReport(sale(), 'receipts', filters()), statementReport(sale(), { ...filters(), contact: 'client' })]) {
+      expect(cells(report, 'Valor da parcela')).toEqual([10000, 10000, 10000])
+      expect(cells(report, 'Valor pago')).toEqual([-3000, 3000, 4000])
+      expect(cells(report, 'Saldo da parcela')).toEqual([6000, 6000, 6000])
+      expect(cells(report, 'Parcela')).toEqual(['1/2', '1/2', '1/2'])
+      expect(cells(report, 'Situação').slice(0, 2)).toEqual(['Estorno', 'Estornado'])
+      expect(report.document?.summary).toEqual([['Pagamentos recebidos', 7000], ['Estornos', -3000], ['Total pago líquido', 4000]])
+    }
+  })
+  it('omite o total de parcelas depois de um acordo', () => {
+    const data = sale(); data.installments[1] = { ...data.installments[1], schedule_version: 2 }
+    expect(cells(buildReport(data, 'receipts', filters()), 'Parcela')[0]).toBe('1')
+  })
+  it('mantém o valor da parcela na pesquisa por cliente com outras receitas', () => {
+    const data = sale(); data.ledger.push({ ...data.ledger[0], id: 'other', expense_id: null, contact_id: 'client', category: 'other_income', amount_cents: 500 })
+    const report = statementReport(data, { ...filters(), contact: 'client' })
+    expect(cells(report, 'Valor da parcela')).toEqual([10000, 10000, 10000, ''])
+    expect(cells(statementReport(data, filters()), 'Valor da parcela')).not.toContain(10000)
+  })
   it('retorna fluxo vazio para intervalo inválido', () => {
     expect(buildReport(fixture(), 'monthly', { ...filters(), from: '2026-12-01' }).rows).toEqual([])
   })
