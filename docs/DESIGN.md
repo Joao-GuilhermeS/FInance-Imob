@@ -33,6 +33,10 @@ Ferramenta interna de gestão imobiliária e financeira. O uso padrão é no com
 - `Skyline`: prédios decorativos do card de saldo, com o mesmo volume das barras do gráfico. No tema escuro, esse card é o ponto mais escuro da tela.
 - `CashFlowChart`: barras 3D com entradas em índigo e saídas em laranja. As cores foram escolhidas para serem distinguíveis também por pessoas daltônicas.
 
+## Relatórios em PDF
+
+`src/lib/report-pdf.ts` gera todos os PDFs. São documentos técnicos: preto sobre branco, linhas finas, sem marca colorida nem ícones. A ordem é título, critérios da pesquisa, totais, tabela e notas. Valores ficam à direita; vermelho só em valor negativo. Colunas marcadas com `total` são somadas no fim, e as `optional` somem quando vazias.
+
 ## Larguras
 
 - Até 767 px: cartões no lugar de tabelas, diálogos em tela cheia, botão de salvar sempre visível.

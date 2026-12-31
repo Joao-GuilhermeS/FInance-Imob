@@ -19,6 +19,8 @@ const replaced: [RegExp, string[]][] = [
 ]
 // Os quadros de parcelas passaram a mostrar valor e quantidade juntos e a filtrar a agenda.
 const reworded: Record<string, string[]> = {
+  // As datas do período passaram ao formato brasileiro.
+  '/relatorios': ['Período: 2026-12-01 a 2026-12-29 · Segmento: Consolidado'],
   '/alertas': ['Agenda de cobrança', 'Parcelas vencidas e próximas de vencer · atualização a cada consulta', 'Priorize os recebimentos do dia', 'Próximos vencimentos', 'Nos próximos 7 dias', 'R$ 19.806,60 em aberto', '1', '2'],
 }
 const accepted = (item: string, current: string[]) => replaced.some(([rule, substitutes]) => rule.test(item) && substitutes.every(name => current.includes(name)))
